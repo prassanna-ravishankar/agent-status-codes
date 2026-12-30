@@ -12,7 +12,7 @@
     "test": "npm run check && npm run build && npm run check:links",
     "serve": "wrangler dev --ip 127.0.0.1 --port 8787",
     "smoke": "node scripts/smoke.mjs",
-    "deploy": "npm test && wrangler deploy"
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "latest",

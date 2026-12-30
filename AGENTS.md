@@ -61,12 +61,14 @@ manual, from a clean checkout of `main` after CI passes:
 
 ```sh
 npm ci
+npm test
 npm run deploy
 npm run smoke -- https://agentstatuscodes.org --www
 ```
 
 - Wrangler needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Set them for
-  the deploy command only; the token can change every Worker in the account, so
+  `npm run deploy` only, not for
+  the build; the token can change every Worker in the account, so
   it is not stored in GitHub.
 - To roll back, run `npx wrangler rollback`.
 - ClusterKit owns DNS, the `agentstatuscodes.org/*` Worker route and the
