@@ -22,6 +22,7 @@ for (const [path, [status, cache, location]] of Object.entries(expected)) {
   assert.equal(response.status, status, path);
   assert.equal(response.headers.get('cache-control'), cache, path);
   if (location) assert.equal(new URL(response.headers.get('location'), origin).pathname, location, path);
+  assert.equal(response.headers.get('via'), null, `${path} is still served by GKE`);
   assert.equal(response.headers.get('x-frame-options'), 'DENY', path);
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff', path);
   assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/, path);
