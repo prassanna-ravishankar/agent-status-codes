@@ -19,12 +19,9 @@ ASC 0.1 is an experimental draft released under the MIT License.
 - `agent-status-codes.md` is research output and editorial source material. It
   is not normative and must not be published verbatim.
 - `astro.config.mjs` defines the static site build.
-- `helm/agent-status-codes/` deploys the site to ClusterKit.
-- `.github/workflows/ci.yml` validates docs, Helm, and the container.
-- `.github/workflows/production.yml` deploys `main` to production.
-- Production finishes through ClusterKit's reusable public-readiness gate,
-  which waits for healthy load-balancer endpoints and consecutive public
-  responses after the Kubernetes rollout.
+- `wrangler.jsonc`, `deploy/` and `scripts/cloudflare-assets.mjs` define the
+  Cloudflare static assets: headers, redirects, the 404 page and `/health`.
+- `.github/workflows/ci.yml` validates docs and HTTP behavior. It does not deploy.
 
 ## Editorial rules
 
@@ -54,34 +51,26 @@ npm ci
 npm run dev
 ```
 
-Before handing off changes, run:
+Before handing off changes, run `npm test`. For changes to headers, redirects or
+`wrangler.jsonc`, also run `npm run serve` and, in another shell, `npm run smoke`.
+
+## Deployment
+
+The site is an assets-only Cloudflare Worker, `agent-status-codes`. Deploys are
+manual, from a clean checkout of `main` after CI passes:
 
 ```sh
-npm test
-helm lint helm/agent-status-codes
-helm template agent-status-codes helm/agent-status-codes \
-  --namespace agent-status-codes > /dev/null
-docker build -t agent-status-codes:local .
+npm ci
+npm run deploy
+npm run smoke -- https://agentstatuscodes.org --www
 ```
 
-If Docker is unavailable, report that explicitly; do not claim the container was
-verified.
-
-## Deployment contract
-
-- Production hostname: `agentstatuscodes.org`.
-- `www.agentstatuscodes.org` redirects at the Cloudflare edge and is not an
-  in-cluster route.
-- Kubernetes namespace: `agent-status-codes`.
-- The `HTTPRoute` must live in the `clusterkit` namespace.
-- Its parent is `clusterkit-gateway` in `clusterkit`.
-- It must include
-  `external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"`.
-- Cross-namespace backend references must name `agent-status-codes` explicitly.
-- Workloads use GKE Spot scheduling with the matching `NoSchedule` toleration.
-- ClusterKit must provide a `ReferenceGrant` before the first deployment.
-- Do not add gateway hostnames manually to ClusterKit Terraform DNS records;
-  ExternalDNS owns them.
+- Wrangler needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Set them for
+  the deploy command only; the token can change every Worker in the account, so
+  it is not stored in GitHub.
+- To roll back, run `npx wrangler rollback`.
+- ClusterKit owns DNS, the `agentstatuscodes.org/*` Worker route and the
+  `www.agentstatuscodes.org` redirect to the apex. Do not add routes here.
 
 ## Change hygiene
 

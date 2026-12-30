@@ -1,0 +1,31 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: interest-cohort=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; script-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  Cache-Control: no-cache
+
+/*.css
+  ! Cache-Control
+  Cache-Control: max-age=14400
+/*.js
+  ! Cache-Control
+  Cache-Control: max-age=14400
+/*.png
+  ! Cache-Control
+  Cache-Control: max-age=14400
+/*.svg
+  ! Cache-Control
+  Cache-Control: max-age=14400
+/*.woff
+  ! Cache-Control
+  Cache-Control: max-age=14400
+/*.woff2
+  ! Cache-Control
+  Cache-Control: max-age=14400
+
+/health
+  ! Cache-Control
+  Cache-Control: no-store
+  Content-Type: text/plain

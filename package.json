@@ -6,21 +6,25 @@
   "scripts": {
     "dev": "astro dev",
     "build:site": "astro build",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && pagefind --site dist && node scripts/cloudflare-assets.mjs",
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs",
-    "test": "npm run check && npm run build && npm run check:links"
+    "test": "npm run check && npm run build && npm run check:links",
+    "serve": "wrangler dev --ip 127.0.0.1 --port 8787",
+    "smoke": "node scripts/smoke.mjs",
+    "deploy": "npm test && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "latest",
-    "@fontsource/ibm-plex-mono": "latest",
     "@fontsource-variable/ibm-plex-sans": "latest",
+    "@fontsource/ibm-plex-mono": "latest",
     "astro": "latest"
   },
   "devDependencies": {
     "@astrojs/check": "latest",
     "cheerio": "latest",
     "pagefind": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "wrangler": "4.177.0"
   }
 }
