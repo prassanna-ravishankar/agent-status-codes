@@ -28,6 +28,8 @@ for (const [path, [status, cache, location]] of Object.entries(expected)) {
   assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'none'/, path);
   console.log('OK', status, path);
 }
+// Pagefind's search runs WebAssembly, which the policy has to allow.
+assert.match((await get('/search/')).headers.get('content-security-policy'), /script-src [^;]*'wasm-unsafe-eval'/, 'search policy');
 if (process.argv.includes('--www')) {
   const url = new URL('/spec/?source=smoke', origin);
   url.hostname = `www.${url.hostname}`;
